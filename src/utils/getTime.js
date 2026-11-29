@@ -122,17 +122,24 @@ export const checkDays = () => {
 };
 
 // 建站日期统计
-export const siteDateStatistics = (startDate) => {
-  const currentDate = new Date();
+export const siteDateStatistics = (startDate, currentDate = new Date()) => {
+  if (Number.isNaN(startDate.getTime()) || Number.isNaN(currentDate.getTime())) {
+    return "建站日期配置无效";
+  }
+
   let years = currentDate.getFullYear() - startDate.getFullYear();
   let months = currentDate.getMonth() - startDate.getMonth();
   let days = currentDate.getDate() - startDate.getDate();
 
-  // 如果天数或月份为负数，则调整天数和月份
   if (days < 0) {
     months--;
-    const lastMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 0);
-    days += lastMonth.getDate();
+    const previousMonthDays = new Date(
+      currentDate.getFullYear(),
+      currentDate.getMonth(),
+      0,
+    ).getDate();
+    const startDay = Math.min(startDate.getDate(), previousMonthDays);
+    days = previousMonthDays - startDay + currentDate.getDate();
   }
 
   if (months < 0) {
