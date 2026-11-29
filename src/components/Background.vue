@@ -6,7 +6,7 @@
       class="bg"
       alt="cover"
       @load="imgLoadComplete"
-      @error.once="imgLoadError"
+      @error="imgLoadError"
       @animationend="imgAnimationEnd"
     />
     <div :class="store.backgroundShow ? 'gray hidden' : 'gray'" />
@@ -30,27 +30,38 @@ import { Error } from "@icon-park/vue-next";
 const store = mainStore();
 const bgUrl = ref(null);
 const imgTimeout = ref(null);
+const loadTimeout = ref(null);
 const emit = defineEmits(["loadComplete"]);
 
 // 壁纸随机数
 // 请依据文件夹内的图片个数修改 Math.random() 后面的第一个数字
 const bgRandom = Math.floor(Math.random() * 10 + 1);
+const defaultBgUrl = `/images/background${bgRandom}.jpg`;
 
 // 更换壁纸链接
 const changeBg = (type) => {
+  clearTimeout(imgTimeout.value);
+  clearTimeout(loadTimeout.value);
+  store.setImgLoadStatus(false);
+
   if (type == 0) {
-    bgUrl.value = `/images/background${bgRandom}.jpg`;
+    bgUrl.value = defaultBgUrl;
   } else if (type == 1) {
     bgUrl.value = "https://api.dujin.org/bing/1920.php";
   } else if (type == 2) {
     bgUrl.value = "https://imgapi.cn/api.php?fl=fengjing";
   } else if (type == 3) {
     bgUrl.value = "https://uapis.cn/api/v1/image/bing-daily";
+  } else {
+    bgUrl.value = defaultBgUrl;
   }
+
+  loadTimeout.value = setTimeout(() => imgLoadError(), 10000);
 };
 
 // 图片加载完成
 const imgLoadComplete = () => {
+  clearTimeout(loadTimeout.value);
   imgTimeout.value = setTimeout(
     () => {
       store.setImgLoadStatus(true);
@@ -68,15 +79,35 @@ const imgAnimationEnd = () => {
 
 // 图片显示失败
 const imgLoadError = () => {
+  clearTimeout(loadTimeout.value);
   console.error("壁纸加载失败：", bgUrl.value);
+
+  if (bgUrl.value !== defaultBgUrl) {
+    ElMessage({
+      message: "壁纸加载失败，已临时切换回默认",
+      icon: h(Error, {
+        theme: "filled",
+        fill: "#efefef",
+      }),
+    });
+    bgUrl.value = defaultBgUrl;
+    loadTimeout.value = setTimeout(() => {
+      store.setImgLoadStatus(true);
+      emit("loadComplete");
+    }, 10000);
+    return;
+  }
+
   ElMessage({
-    message: "壁纸加载失败，已临时切换回默认",
+    message: "壁纸加载失败，已使用默认背景",
     icon: h(Error, {
       theme: "filled",
       fill: "#efefef",
     }),
   });
-  bgUrl.value = `/images/background${bgRandom}.jpg`;
+  bgUrl.value = null;
+  store.setImgLoadStatus(true);
+  emit("loadComplete");
 };
 
 // 监听壁纸切换
@@ -94,6 +125,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   clearTimeout(imgTimeout.value);
+  clearTimeout(loadTimeout.value);
 });
 </script>
 
@@ -133,7 +165,8 @@ onBeforeUnmount(() => {
     top: 0;
     width: 100%;
     height: 100%;
-    background-image: radial-gradient(rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0.5) 100%),
+    background-image:
+      radial-gradient(rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0.5) 100%),
       radial-gradient(rgba(0, 0, 0, 0) 33%, rgba(0, 0, 0, 0.3) 166%);
 
     transition: 1.5s;

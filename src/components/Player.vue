@@ -85,18 +85,15 @@ const listHeight = computed(() => {
 
 // 初始化播放器
 onMounted(() => {
-  nextTick(() => {
+  store.musicIsOk = false;
+  nextTick(async () => {
     try {
-      getPlayerList(props.songServer, props.songType, props.songId).then((res) => {
-        console.log(res);
-        // 更改播放器加载状态
-        store.musicIsOk = true;
-        // 生成歌单
-        playList.value = res;
-        console.log("音乐加载完成");
-        console.log(playList.value);
-        console.log(playIndex.value, playList.value.length, props.volume);
-      });
+      const res = await getPlayerList(props.songServer, props.songType, props.songId);
+      store.musicIsOk = true;
+      playList.value = res;
+      console.log("音乐加载完成");
+      console.log(playList.value);
+      console.log(playIndex.value, playList.value.length, props.volume);
     } catch (err) {
       console.error(err);
       store.musicIsOk = false;
@@ -111,6 +108,15 @@ onMounted(() => {
     }
   });
 });
+
+watch(
+  [() => store.playerOrder, () => store.playerLoop],
+  ([order, loop]) => {
+    player.value?.setOrder(order);
+    player.value?.setLoop(loop);
+  },
+  { flush: "post" },
+);
 
 // 播放
 const onPlay = () => {
