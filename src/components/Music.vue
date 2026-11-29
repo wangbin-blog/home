@@ -85,7 +85,7 @@ const store = mainStore();
 
 // 音量条数据
 const volumeShow = ref(false);
-const volumeNum = ref(store.musicVolume ? store.musicVolume : 0.7);
+const volumeNum = ref(store.musicVolume ?? 0.7);
 
 // 播放列表数据
 const musicListShow = ref(false);
@@ -118,18 +118,27 @@ const changeMusicIndex = (type) => {
   playerRef.value.changeSong(type);
 };
 
+// 空格键事件
+const handleKeyDown = (e) => {
+  if (!store.musicIsOk) {
+    return;
+  }
+  if (e.code == "Space") {
+    changePlayState();
+  }
+};
+
+const previousOpenList = window.$openList;
+
 onMounted(() => {
-  // 空格键事件
-  window.addEventListener("keydown", (e) => {
-    if (!store.musicIsOk) {
-      return;
-    }
-    if (e.code == "Space") {
-      changePlayState();
-    }
-  });
+  window.addEventListener("keydown", handleKeyDown);
   // 挂载方法至 window
   window.$openList = openMusicList;
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", handleKeyDown);
+  window.$openList = previousOpenList;
 });
 
 // 监听音量变化
