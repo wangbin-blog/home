@@ -1,4 +1,3 @@
-// import axios from "axios";
 import fetchJsonp from "fetch-jsonp";
 
 /**
@@ -7,10 +6,18 @@ import fetchJsonp from "fetch-jsonp";
 
 // 获取音乐播放列表
 export const getPlayerList = async (server, type, id) => {
-  const res = await fetch(
-    `${import.meta.env.VITE_SONG_API}?server=${server}&type=${type}&id=${id}`,
-  );
+  const url = new URL(import.meta.env.VITE_SONG_API);
+  url.searchParams.set("server", server);
+  url.searchParams.set("type", type);
+  url.searchParams.set("id", id);
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`音乐列表获取失败 (${res.status})`);
+  }
   const data = await res.json();
+  if (!Array.isArray(data) || data.length === 0 || typeof data[0]?.url !== "string") {
+    throw new Error("音乐列表格式无效");
+  }
 
   if (data[0].url.startsWith("@")) {
     // eslint-disable-next-line no-unused-vars
@@ -55,15 +62,18 @@ export const getHitokoto = async () => {
 
 // 获取高德地理位置信息
 export const getAdcode = async (key) => {
-  const res = await fetch(`https://restapi.amap.com/v3/ip?key=${key}`);
+  const url = new URL("https://restapi.amap.com/v3/ip");
+  url.searchParams.set("key", key);
+  const res = await fetch(url);
   return await res.json();
 };
 
 // 获取高德地理天气信息
 export const getWeather = async (key, city) => {
-  const res = await fetch(
-    `https://restapi.amap.com/v3/weather/weatherInfo?key=${key}&city=${city}`,
-  );
+  const url = new URL("https://restapi.amap.com/v3/weather/weatherInfo");
+  url.searchParams.set("key", key);
+  url.searchParams.set("city", city);
+  const res = await fetch(url);
   return await res.json();
 };
 
