@@ -15,23 +15,26 @@
       :pagination="{
         el: '.swiper-pagination',
         clickable: true,
-        bulletElement: 'div',
+        bulletElement: 'button',
       }"
       :mousewheel="true"
     >
       <SwiperSlide v-for="site in siteLinksList" :key="site">
         <el-row class="link-all" :gutter="20">
           <el-col v-for="(item, index) in site" :span="8" :key="item">
-            <div
+            <a
               class="item cards"
               :style="index < 3 ? 'margin-bottom: 20px' : null"
-              @click="jumpLink(item)"
+              :href="item.link"
+              target="_blank"
+              rel="noopener noreferrer"
+              @click.prevent="jumpLink(item)"
             >
               <Icon size="26">
                 <component :is="siteIcon[item.icon]" />
               </Icon>
               <span class="name text-hidden">{{ item.name }}</span>
-            </div>
+            </a>
           </el-col>
         </el-row>
       </SwiperSlide>
@@ -43,7 +46,20 @@
 <script setup>
 import { Icon } from "@vicons/utils";
 // 可前往 https://www.xicons.org 自行挑选并在此处引入
-import { Link, Blog, CompactDisc, Cloud, Compass, Book, Fire, LaptopCode,Voicemail,Tools,Github,Newspaper } from "@vicons/fa"; // 注意使用正确的类别
+import {
+  Link,
+  Blog,
+  CompactDisc,
+  Cloud,
+  Compass,
+  Book,
+  Fire,
+  LaptopCode,
+  Voicemail,
+  Tools,
+  Github,
+  Newspaper,
+} from "@vicons/fa"; // 注意使用正确的类别
 import { mainStore } from "@/store";
 import { Swiper, SwiperSlide } from "swiper/vue";
 import { Pagination, Mousewheel } from "swiper/modules";
@@ -74,7 +90,7 @@ const siteIcon = {
   LaptopCode,
   Voicemail,
   Link,
-  Tools
+  Tools,
 };
 
 // 链接跳转
@@ -82,7 +98,7 @@ const jumpLink = (data) => {
   if (data.name === "音乐" && store.musicClick) {
     if (typeof $openList === "function") $openList();
   } else {
-    window.open(data.link, "_blank");
+    window.open(data.link, "_blank", "noopener,noreferrer");
   }
 };
 
@@ -121,6 +137,9 @@ onMounted(() => {
       justify-content: center;
       :deep(.swiper-pagination-bullet) {
         background-color: #fff;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
         width: 20px;
         height: 4px;
         margin: 0 4px;
@@ -141,6 +160,11 @@ onMounted(() => {
     .item {
       height: 100px;
       width: 100%;
+      color: inherit;
+      text-decoration: none;
+      background: none;
+      border: 0;
+      font: inherit;
       display: flex;
       align-items: center;
       flex-direction: row;
