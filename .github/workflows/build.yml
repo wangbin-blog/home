@@ -7,6 +7,13 @@ on:
     branches:
       - dev
       - master
+  pull_request:
+    branches:
+      - dev
+      - master
+
+permissions:
+  contents: read
 
 jobs:
   release:
@@ -22,6 +29,7 @@ jobs:
         uses: actions/setup-node@v4.0.0
         with:
           node-version: "18.x"
+          cache: npm
       # 复制环境变量文件
       - name: Copy .env.example
         run: |
@@ -32,7 +40,13 @@ jobs:
           }
       # 安装项目依赖
       - name: Install Dependencies
-        run: npm install
+        run: npm ci
+      # 检查代码
+      - name: Lint Website
+        run: npm run lint
+      # 运行测试
+      - name: Test Website
+        run: npm test
       # 构建程序
       - name: Build Website
         run: npm run build

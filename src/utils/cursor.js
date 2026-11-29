@@ -1,5 +1,3 @@
-import { isEqual } from "lodash-es";
-
 let mainCursor;
 
 const lerp = (a, b, n) => {
@@ -94,7 +92,11 @@ class Cursor {
     } else {
       this.pos.prev = this.pos.curr;
     }
-    if (!isEqual(this.pos.curr, this.pos.prev)) {
+    if (
+      this.pos.curr &&
+      this.pos.prev &&
+      (this.pos.curr.x !== this.pos.prev.x || this.pos.curr.y !== this.pos.prev.y)
+    ) {
       requestAnimationFrame(() => this.render());
     }
   }
