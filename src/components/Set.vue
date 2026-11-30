@@ -16,6 +16,7 @@
           <span class="text">建站日期显示</span>
           <el-switch
             v-model="siteStartShow"
+            aria-label="建站日期显示"
             inline-prompt
             :active-icon="CheckSmall"
             :inactive-icon="CloseSmall"
@@ -25,6 +26,7 @@
           <span class="text">音乐点击是否打开面板</span>
           <el-switch
             v-model="musicClick"
+            aria-label="音乐点击是否打开面板"
             inline-prompt
             :active-icon="CheckSmall"
             :inactive-icon="CloseSmall"
@@ -34,6 +36,7 @@
           <span class="text">底栏歌词显示</span>
           <el-switch
             v-model="playerLrcShow"
+            aria-label="底栏歌词显示"
             inline-prompt
             :active-icon="CheckSmall"
             :inactive-icon="CloseSmall"
@@ -43,6 +46,7 @@
           <span class="text">底栏背景模糊</span>
           <el-switch
             v-model="footerBlur"
+            aria-label="底栏背景模糊"
             inline-prompt
             :active-icon="CheckSmall"
             :inactive-icon="CloseSmall"
@@ -54,6 +58,7 @@
           <span class="text">自动播放</span>
           <el-switch
             v-model="playerAutoplay"
+            aria-label="自动播放"
             inline-prompt
             :active-icon="CheckSmall"
             :inactive-icon="CloseSmall"
@@ -63,6 +68,7 @@
           <span class="text">随机播放</span>
           <el-switch
             v-model="playerOrder"
+            aria-label="随机播放"
             inline-prompt
             :active-icon="CheckSmall"
             :inactive-icon="CloseSmall"
