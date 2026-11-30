@@ -46,7 +46,14 @@ export const getPlayerList = async (server, type, id) => {
 // 获取一言数据
 export const getHitokoto = async () => {
   const res = await fetch("https://v1.hitokoto.cn");
-  return await res.json();
+  if (!res.ok) {
+    throw new Error(`一言获取失败 (${res.status})`);
+  }
+  const data = await res.json();
+  if (typeof data?.hitokoto !== "string" || typeof data?.from !== "string") {
+    throw new Error("一言数据格式无效");
+  }
+  return data;
 };
 
 /**
@@ -71,5 +78,18 @@ export const getWeather = async (key, city) => {
 // https://api.oioweb.cn/doc/weather/GetWeather
 export const getOtherWeather = async () => {
   const res = await fetch("https://uapis.cn/api/v1/misc/weather?forecast=true");
-  return await res.json();
+  if (!res.ok) {
+    throw new Error(`备用天气获取失败 (${res.status})`);
+  }
+  const data = await res.json();
+  const stringFields = ["province", "district", "weather", "wind_direction"];
+  const numberFields = ["temperature", "wind_power"];
+  if (
+    !data ||
+    !stringFields.every((field) => typeof data[field] === "string") ||
+    !numberFields.every((field) => ["string", "number"].includes(typeof data[field]))
+  ) {
+    throw new Error("备用天气数据格式无效");
+  }
+  return data;
 };
