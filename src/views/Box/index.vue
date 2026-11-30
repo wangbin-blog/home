@@ -1,24 +1,26 @@
 <template>
   <div class="box cards" @mouseenter="closeShow = true" @mouseleave="closeShow = false">
     <transition name="el-fade-in-linear">
-      <close-one
-        class="close"
-        theme="filled"
-        size="28"
-        fill="#ffffff60"
+      <button
         v-show="closeShow"
+        class="close"
+        type="button"
+        aria-label="关闭盒子"
         @click="store.boxOpenState = false"
-      />
+      >
+        <close-one theme="filled" size="28" fill="#ffffff60" />
+      </button>
     </transition>
     <transition name="el-fade-in-linear">
-      <setting-two
-        class="setting"
-        theme="filled"
-        size="28"
-        fill="#ffffff60"
+      <button
         v-show="closeShow"
+        class="setting"
+        type="button"
+        aria-label="打开设置"
         @click="store.setOpenState = true"
-      />
+      >
+        <setting-two theme="filled" size="28" fill="#ffffff60" />
+      </button>
     </transition>
     <div class="content">
       <!-- 可在此处自定义任意内容 -->
@@ -58,6 +60,13 @@ const closeShow = ref(false);
     right: 14px;
     width: 28px;
     height: 28px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
     transition:
       transform 0.3s,
       opacity 0.3s;

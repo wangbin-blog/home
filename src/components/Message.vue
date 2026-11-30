@@ -10,7 +10,14 @@
       </div>
     </div>
     <!-- 简介 -->
-    <div class="description cards" @click="changeBox">
+    <div
+      class="description cards"
+      role="button"
+      tabindex="0"
+      @click="changeBox"
+      @keydown.enter.prevent="changeBox"
+      @keydown.space.prevent="changeBox"
+    >
       <div class="content">
         <Icon size="16">
           <QuoteLeft />

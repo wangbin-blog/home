@@ -1,14 +1,15 @@
 <template>
   <div class="set" @mouseenter="closeShow = true" @mouseleave="closeShow = false" @click.stop>
     <transition name="el-fade-in-linear">
-      <close-one
-        class="close"
-        theme="filled"
-        size="28"
-        fill="#ffffff60"
+      <button
         v-show="closeShow"
+        class="close"
+        type="button"
+        aria-label="关闭设置"
         @click="store.setOpenState = false"
-      />
+      >
+        <close-one theme="filled" size="28" fill="#ffffff60" />
+      </button>
     </transition>
     <el-row :gutter="40">
       <el-col :span="12" class="left">
@@ -19,7 +20,15 @@
         <div class="version">
           <div class="num">v&nbsp;{{ config.version }}</div>
           <el-tooltip content="Github 源代码仓库" placement="right" :show-arrow="false">
-            <github-one class="github" theme="outline" size="24" @click="jumpTo(config.github)" />
+            <a
+              class="github"
+              :href="config.github"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Github 源代码仓库"
+            >
+              <github-one theme="outline" size="24" />
+            </a>
           </el-tooltip>
         </div>
         <el-card class="update">
@@ -82,11 +91,6 @@ const upData = reactive({
   ],
   fix: ["修复天气 API", "时光胶囊显示错误", "移动端动画及细节", "图标更换为 IconPark"],
 });
-
-// 跳转源代码仓库
-const jumpTo = (url) => {
-  window.open(url);
-};
 </script>
 
 <style lang="scss" scoped>
@@ -108,6 +112,13 @@ const jumpTo = (url) => {
     right: 14px;
     width: 28px;
     height: 28px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
 
     &:hover {
       transform: scale(1.2);
@@ -179,6 +190,9 @@ const jumpTo = (url) => {
           height: 24px;
           margin-left: 12px;
           margin-top: 6px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
 
           &:hover {
             transform: scale(1.2);

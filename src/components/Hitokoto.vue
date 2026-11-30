@@ -8,21 +8,22 @@
   >
     <!-- 打开音乐面板 -->
     <Transition name="el-fade-in-linear">
-      <div
+      <button
+        type="button"
         class="open-music"
         v-show="openMusicShow && store.musicIsOk"
         @click="store.musicOpenState = true"
       >
         <music-menu theme="filled" size="18" fill="#efefef" />
         <span>打开音乐播放器</span>
-      </div>
+      </button>
     </Transition>
     <!-- 一言内容 -->
     <Transition name="el-fade-in-linear" mode="out-in">
-      <div :key="hitokotoData.text" class="content" @click="updateHitokoto">
+      <button type="button" :key="hitokotoData.text" class="content" @click="updateHitokoto">
         <span class="text">{{ hitokotoData.text }}</span>
         <span class="from">-「&nbsp;{{ hitokotoData.from }}&nbsp;」</span>
-      </div>
+      </button>
     </Transition>
   </div>
 </template>
@@ -91,6 +92,10 @@ onMounted(() => {
     align-items: center;
     justify-content: center;
     background: #00000026;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
     padding: 4px 0;
     border-radius: 8px 8px 0 0;
     .i-icon {
@@ -105,9 +110,16 @@ onMounted(() => {
   }
   .content {
     height: 100%;
+    width: 100%;
     display: flex;
     flex-direction: column;
     justify-content: space-evenly;
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
     .text {
       font-size: 1.1rem;
       word-break: break-all;

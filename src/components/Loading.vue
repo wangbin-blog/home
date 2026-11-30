@@ -1,5 +1,12 @@
 <template>
-  <div id="loader-wrapper" :class="store.imgLoadStatus ? 'loaded' : null">
+  <div
+    id="loader-wrapper"
+    :class="store.imgLoadStatus ? 'loaded' : null"
+    role="status"
+    aria-live="polite"
+    aria-label="页面加载中"
+    :aria-hidden="store.imgLoadStatus"
+  >
     <div class="loader">
       <div class="loader-circle" />
       <div class="loader-text">

@@ -17,14 +17,18 @@
         </section>
       </div>
       <!-- 移动端菜单按钮 -->
-      <Icon
+      <button
         class="menu"
-        size="24"
+        type="button"
         v-show="!store.backgroundShow"
+        :aria-label="store.mobileOpenState ? '关闭菜单' : '打开菜单'"
+        :aria-expanded="store.mobileOpenState"
         @click="store.mobileOpenState = !store.mobileOpenState"
       >
-        <component :is="store.mobileOpenState ? CloseSmall : HamburgerButton" />
-      </Icon>
+        <Icon size="24">
+          <component :is="store.mobileOpenState ? CloseSmall : HamburgerButton" />
+        </Icon>
+      </button>
       <!-- 页脚 -->
       <Transition name="fade" mode="out-in">
         <Footer class="f-ter" v-show="!store.backgroundShow && !store.setOpenState" />
@@ -177,6 +181,10 @@ onBeforeUnmount(() => {
     height: 34px;
     background: rgb(0 0 0 / 20%);
     backdrop-filter: blur(10px);
+    border: 0;
+    color: inherit;
+    padding: 0;
+    cursor: pointer;
     border-radius: 6px;
     transition: transform 0.3s;
     animation: fade 0.5s;
@@ -203,19 +211,23 @@ onBeforeUnmount(() => {
         // w 1201px ~ max
         padding-left: 0.7vw;
         padding-right: 0.25vw;
-        @media (max-width: 1200px) { // w 1101px ~ 1280px
+        @media (max-width: 1200px) {
+          // w 1101px ~ 1280px
           padding-left: 2.3vw;
           padding-right: 1.75vw;
         }
-        @media (max-width: 1100px) { // w 993px ~ 1100px
+        @media (max-width: 1100px) {
+          // w 993px ~ 1100px
           padding-left: 2vw;
           padding-right: calc(2vw - 6px);
         }
-        @media (max-width: 992px) { // w 901px ~ 992px
+        @media (max-width: 992px) {
+          // w 901px ~ 992px
           padding-left: 2.3vw;
           padding-right: 1.7vw;
         }
-        @media (max-width: 900px) { // w 391px ~ 900px
+        @media (max-width: 900px) {
+          // w 391px ~ 900px
           padding-left: 2vw;
           padding-right: calc(2vw - 6px);
         }
