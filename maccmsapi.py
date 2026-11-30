@@ -1,10 +1,12 @@
+import copy
 import json
-import re
 import os
 import random
+import re
+from base64 import b64decode
+
 import requests
 from Crypto.Cipher import AES
-from base64 import b64decode
 
 # ==========配置==========
 CLOUD_API_URL = "https://api.maccms.ai/sites.json"
@@ -80,38 +82,47 @@ def generateSiteKey(name: str) -> str:
 
 
 def aes256_cbc_decrypt(cipher_b64: str, iv_b64: str, key: bytes) -> str:
-    cipher_data = b64decode(cipher_b64)
-    iv = b64decode(iv_b64)
+    if not isinstance(cipher_b64, str) or not isinstance(iv_b64, str):
+        raise ValueError("加密数据和 IV 必须为 Base64 字符串")
+    if len(key) not in (16, 24, 32):
+        raise ValueError("AES 密钥长度无效")
+
+    cipher_data = b64decode(cipher_b64, validate=True)
+    iv = b64decode(iv_b64, validate=True)
+    if len(iv) != AES.block_size:
+        raise ValueError("AES IV 长度无效")
+    if not cipher_data or len(cipher_data) % AES.block_size:
+        raise ValueError("AES 密文长度无效")
+
     cipher = AES.new(key, AES.MODE_CBC, iv)
     plain = cipher.decrypt(cipher_data)
     pad_len = plain[-1]
-    plain = plain[:-pad_len]
-    return plain.decode("utf-8")
+    if pad_len < 1 or pad_len > AES.block_size or plain[-pad_len:] != bytes([pad_len]) * pad_len:
+        raise ValueError("AES 解密后的 PKCS#7 填充无效")
+    return plain[:-pad_len].decode("utf-8")
 
 
-def main():
-    print(f"Fetch: {CLOUD_API_URL}")
-    resp = requests.get(CLOUD_API_URL, timeout=15)
-    resp.raise_for_status()
-    payload = json.loads(resp.text)
-
-    if "data" not in payload or "iv" not in payload:
-        raise Exception("远端数据格式错误，缺少 data / iv")
-
-    decrypted_text = aes256_cbc_decrypt(payload["data"], payload["iv"], CLOUD_ENCRYPT_KEY)
-    sourceSites = json.loads(decrypted_text)
-
-    # 校验字段
-    for item in sourceSites:
-        for k in ("name", "url", "category"):
-            if k not in item:
-                raise Exception(f"源数据缺失字段:{k}")
+def buildSiteGroups(sourceSites):
+    if not isinstance(sourceSites, list) or not sourceSites:
+        raise ValueError("源数据必须为非空数组")
 
     groupByCategory = {}
+    siteKeys = set()
 
-    for item in sourceSites:
+    for index, item in enumerate(sourceSites):
+        if not isinstance(item, dict):
+            raise ValueError(f"源数据第 {index + 1} 项必须为对象")
+        for field in ("name", "url", "category"):
+            if not isinstance(item.get(field), str) or not item[field].strip():
+                raise ValueError(f"源数据第 {index + 1} 项字段 {field} 无效")
+
+        key = generateSiteKey(item["name"])
+        if key in siteKeys:
+            raise ValueError(f"源数据存在重复站点 key: {key}")
+        siteKeys.add(key)
+
         row = {
-            "key": generateSiteKey(item["name"]),
+            "key": key,
             "name": item["name"],
             "type": 1,
             "api": item["url"],
@@ -122,25 +133,53 @@ def main():
             "timeout": 10,
             "categories": []
         }
-        cat = item.get("category", "default")
-        if cat not in groupByCategory:
-            groupByCategory[cat] = []
-        groupByCategory[cat].append(row)
+        groupByCategory.setdefault(item["category"], []).append(row)
 
-    out_dir = "public/static/tvbox/maccms"
+    return groupByCategory
+
+
+def writeSiteFiles(groupByCategory, out_dir):
     os.makedirs(out_dir, exist_ok=True)
+    filesToWrite = {}
 
-    # 每个分类：深拷贝base_template，替换sites为当前分类站点数组
     for catName, siteList in groupByCategory.items():
-        import copy
-        file_data = copy.deepcopy(base_template)
-        file_data["sites"] = siteList
-
+        fileData = copy.deepcopy(base_template)
+        fileData["sites"] = siteList
         safeName = re.sub(r'[\/\\:*?"<>|]', '_', catName)
-        outFile = os.path.join(out_dir, f"{safeName}.json")
+        fileName = f"{safeName}.json"
+        if fileName in filesToWrite:
+            raise ValueError(f"分类名称生成重复文件名: {fileName}")
+        filesToWrite[fileName] = fileData
+
+    generatedFiles = set()
+    for fileName, fileData in filesToWrite.items():
+        outFile = os.path.join(out_dir, fileName)
         with open(outFile, "w", encoding="utf-8") as f:
-            json.dump(file_data, f, ensure_ascii=False, indent=2)
+            json.dump(fileData, f, ensure_ascii=False, indent=2)
+        generatedFiles.add(fileName)
         print(f"生成: {outFile}")
+
+    for fileName in os.listdir(out_dir):
+        if fileName.endswith(".json") and fileName not in generatedFiles:
+            outFile = os.path.join(out_dir, fileName)
+            if os.path.isfile(outFile):
+                os.remove(outFile)
+                print(f"删除过期文件: {outFile}")
+
+
+def main():
+    print(f"Fetch: {CLOUD_API_URL}")
+    resp = requests.get(CLOUD_API_URL, timeout=15)
+    resp.raise_for_status()
+    payload = resp.json()
+
+    if not isinstance(payload, dict) or "data" not in payload or "iv" not in payload:
+        raise ValueError("远端数据格式错误，缺少 data / iv")
+
+    decryptedText = aes256_cbc_decrypt(payload["data"], payload["iv"], CLOUD_ENCRYPT_KEY)
+    sourceSites = json.loads(decryptedText)
+    groupByCategory = buildSiteGroups(sourceSites)
+    writeSiteFiles(groupByCategory, "public/static/tvbox/maccms")
 
 
 if __name__ == "__main__":
