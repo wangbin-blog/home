@@ -25,6 +25,8 @@ export default ({ mode }) =>
         workbox: {
           skipWaiting: true,
           clientsClaim: true,
+          // Vendored static apps are large and already covered by runtime caching.
+          globIgnores: ["**/static/**"],
           runtimeCaching: [
             {
               urlPattern: /(.*?)\.(js|css|woff2|woff|ttf)/, // js / css 静态资源缓存
@@ -106,7 +108,7 @@ export default ({ mode }) =>
     css: {
       preprocessorOptions: {
         scss: {
-          api: 'modern',
+          api: "modern",
           additionalData: `@use "./src/style/global.scss" as *;`,
           silenceDeprecations: ["legacy-js-api"],
         },
