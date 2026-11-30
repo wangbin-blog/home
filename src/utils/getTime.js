@@ -25,8 +25,7 @@ export const getCurrentTime = () => {
 };
 
 // 时光胶囊
-export const getTimeCapsule = () => {
-  const now = dayjs();
+export const getTimeCapsule = (now = dayjs()) => {
   const dayText = {
     day: "今日",
     week: "本周",
@@ -45,10 +44,7 @@ export const getTimeCapsule = () => {
     // 计算总的天数或小时数
     const total = end.diff(start, unit === "day" ? "hour" : "day") + 1;
     // 计算已经过去的天数或小时数
-    let passed = now.diff(start, unit === "day" ? "hour" : "day");
-    if (unit === "week") {
-      passed = (passed + 6) % 7;
-    }
+    const passed = now.diff(start, unit === "day" ? "hour" : "day");
     const remaining = total - passed;
     const percentage = (passed / total) * 100;
     // 返回数据
