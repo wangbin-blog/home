@@ -1,7 +1,7 @@
 import json
 import re
 import os
-import random
+import hashlib
 import requests
 from Crypto.Cipher import AES
 from base64 import b64decode
@@ -75,7 +75,8 @@ def generateSiteKey(name: str) -> str:
     s = re.sub(r'[^\da-zA-Z]', '', name)
     s = s.lower().strip()
     if not s:
-        s = f"site_{random.randint(1000,9999)}"
+        digest = hashlib.sha256(name.encode("utf-8")).hexdigest()[:12]
+        s = f"site_{digest}"
     return s
 
 
