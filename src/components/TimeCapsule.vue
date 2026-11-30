@@ -16,7 +16,11 @@
             剩余&nbsp;{{ item.remaining }}&nbsp;{{ tag === "day" ? "小时" : "天" }}
           </span>
         </div>
-        <el-progress :text-inside="true" :stroke-width="20" :percentage="parseFloat(item.percentage)" />
+        <el-progress
+          :text-inside="true"
+          :stroke-width="20"
+          :percentage="parseFloat(item.percentage)"
+        />
       </div>
       <!-- 建站日期 -->
       <div v-if="store.siteStartShow" class="capsule-item start">
@@ -34,15 +38,15 @@ const store = mainStore();
 
 // 进度条数据
 const timeData = ref(getTimeCapsule());
-const startDate = ref(import.meta.env.VITE_SITE_START);
-const startDateText = ref(null);
+const startDate = import.meta.env.VITE_SITE_START;
+const startDateText = ref(startDate ? siteDateStatistics(new Date(startDate)) : null);
 const timeInterval = ref(null);
 
 onMounted(() => {
   timeInterval.value = setInterval(() => {
     timeData.value = getTimeCapsule();
-    if (startDate.value) startDateText.value = siteDateStatistics(new Date(startDate.value));
-  }, 1000);
+    if (startDate) startDateText.value = siteDateStatistics(new Date(startDate));
+  }, 60000);
 });
 
 onBeforeUnmount(() => {
